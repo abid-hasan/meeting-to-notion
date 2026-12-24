@@ -1,12 +1,18 @@
 ---
 name: meeting-to-notion
+disable-model-invocation: true
+argument-hint: "[last N | file name or time]"
 description: >-
-  Turns meeting recordings from "Documents/Two Screen Record" into a Notion checklist page: runs the audio through Google AI Studio in Chrome, uploads the recording to Google Drive, and creates a page in Meeting Notes > Meeting Agenda with the audio link and the notes. Use whenever the user wants notes or a task list from a meeting recording, such as "লাস্ট অডিওটার মিটিং নোট বানাও", "লাস্ট দুইটা অডিও নোশনে দাও", "এই রেকর্ডিংটা থেকে চেকলিস্ট বানাও", "make meeting notes from the last audio", or names an Audio_/Rec_ file from that folder. Not for calendar work or for editing an existing meeting page.
+  Turns meeting recordings from "Documents/Two Screen Record" into a Notion checklist page: runs the audio through Google AI Studio in Chrome, uploads the recording to Google Drive, and creates a page in Meeting Notes > Meeting Agenda with the audio link and the notes. Run only when the user types /meeting-to-notion.
 ---
 
 # Meeting to Notion
 
 রেকর্ডিং থেকে Notion-এ মিটিং নোট বানানোর পুরো কাজ। ইউজারকে উত্তর দাও সহজ বাংলায়।
+
+**কখন চালাবে:** শুধু ইউজার `/meeting-to-notion` দিলে। মিটিং নোট বা অডিও নিয়ে সাধারণ কথায় নিজে থেকে এই Skill ধরবে না।
+
+**কমান্ডের সাথে যা দেওয়া যায়:** কিছু না দিলে লাস্ট একটা অডিও। "last 2" বা "লাস্ট দুইটা" দিলে লাস্ট দুইটা। ফাইলের নাম বা সময় (যেমন `2026-12-24_08-56`) দিলে ওই অডিওটা।
 
 এই Skill চালানো মানে ইউজার বাছা অডিওগুলোর জন্য AI Studio-তে আপলোড আর Run, Drive-এ আপলোড, আর Notion-এ একটা নতুন পেজ বানানোর অনুমতি দিয়েছেন। এর বাইরে কিছু (শেয়ার পারমিশন বদলানো, কিছু ডিলিট করা, পুরনো পেজ এডিট) করার আগে জিজ্ঞেস করো।
 
