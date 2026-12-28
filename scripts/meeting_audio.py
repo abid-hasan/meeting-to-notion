@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Helper for the meeting-to-notion skill.
 
-prep : pick recordings and make copies small enough for the Chrome upload tool.
+prep : pick recordings and make copies small enough for the Chrome and Drive uploads.
+       Video stays video and audio stays audio.
 page : turn the AI Studio markdown into the Notion page body and put it on the clipboard.
 
 Source recordings are only ever read, never changed.
@@ -22,11 +23,16 @@ from pathlib import Path
 SOURCE = Path.home() / "Documents" / "Two Screen Record"
 AUDIO = {".mp3", ".m4a"}
 VIDEO = {".mp4", ".mov"}
-MIME = {".mp3": "audio/mpeg", ".m4a": "audio/mp4"}
-# The Chrome upload tool takes less than 10 MB per call; stay clearly below it.
-MAX_BYTES = 9_500_000
+MIME = {".mp3": "audio/mpeg", ".m4a": "audio/mp4", ".mp4": "video/mp4", ".mov": "video/quicktime"}
+# The Drive connector took 6.27 MB and refused 8.5 MB. The Chrome upload tool stops at 10 MB.
+MAX_BYTES = 6_200_000
 BITRATE = 48_000
-PART_SECONDS = 26 * 60  # 26 min at 48 kbps is about 9.4 MB
+PART_SECONDS = 17 * 60  # 17 min at 48 kbps is about 6.1 MB
+# One frame per second is all Gemini samples from a video, and 720p keeps screen text readable.
+VIDEO_FILTER = (
+    "fps=1,scale='if(gt(iw,ih),-2,min(720,trunc(iw/2)*2))'"
+    ":'if(gt(iw,ih),min(720,trunc(ih/2)*2),-2)'"
+)
 
 
 def fail(message):
@@ -89,6 +95,7 @@ def describe(path):
         for block in iter(lambda: handle.read(1 << 20), b""):
             digest.update(block)
     return {
+        "name": path.name,
         "path": str(path),
         "bytes": path.stat().st_size,
         "mime": MIME.get(path.suffix.lower(), "application/octet-stream"),
@@ -96,11 +103,40 @@ def describe(path):
     }
 
 
+def video_copies(path, out):
+    small = out / f"{path.stem}.mp4"
+    subprocess.run([
+        "ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(path), "-vf", VIDEO_FILTER,
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "30", "-g", "30",
+        "-c:a", "aac", "-ac", "1", "-b:a", str(BITRATE), str(small),
+    ], check=True)
+    if small.stat().st_size <= MAX_BYTES:
+        return [small]
+    # Cut the small copy without re-encoding. Parts of equal length differ in size, so retry with more.
+    seconds = duration(small)
+    first = math.ceil(small.stat().st_size / MAX_BYTES)
+    for parts in range(first, first + 20):
+        for old in out.glob(f"{path.stem}_part*.mp4"):
+            old.unlink()
+        subprocess.run([
+            "ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(small), "-c", "copy", "-map", "0",
+            "-f", "segment", "-segment_time", f"{seconds / parts:.3f}", "-segment_start_number", "1",
+            "-reset_timestamps", "1", str(out / f"{path.stem}_part%02d.mp4"),
+        ], check=True)
+        targets = sorted(out.glob(f"{path.stem}_part*.mp4"))
+        if all(p.stat().st_size <= MAX_BYTES for p in targets):
+            small.unlink()
+            return targets
+    fail(f"could not split {path.name} below the upload limit")
+
+
 def small_copies(path, seconds, out):
-    if path.suffix.lower() in AUDIO and path.stat().st_size <= MAX_BYTES:
+    if path.stat().st_size <= MAX_BYTES:
         target = out / path.name
         shutil.copyfile(path, target)
         return [target]
+    if path.suffix.lower() in VIDEO:
+        return video_copies(path, out)
     parts = max(1, math.ceil(seconds / PART_SECONDS))
     length = seconds / parts
     targets = []
@@ -141,8 +177,7 @@ def prep(args):
             "title_date": f"{when.day} {when.strftime('%b %Y')}",
             "minutes": round(seconds / 60, 1),
             "is_video": path.suffix.lower() in VIDEO,
-            "original": describe(path),
-            "ai_studio_files": copies,
+            "files": copies,
         })
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
@@ -159,7 +194,7 @@ def page(args):
 
     many = len(args.link) > 1
     links = [
-        f"[Meeting audio{f' {i}' if many else ''} (Google Drive)]({url})"
+        f"[Meeting recording{f' {i}' if many else ''} (Google Drive)]({url})"
         for i, url in enumerate(args.link, 1)
     ]
     body = "\n\n".join(links) + "\n\n" + text + "\n"
