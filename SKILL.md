@@ -3,7 +3,7 @@ name: meeting-to-notion
 disable-model-invocation: true
 argument-hint: "[last N | file name or time]"
 description: >-
-  Turns meeting recordings from "Documents/Two Screen Record" into a Notion checklist page: runs the audio through Google AI Studio in Chrome, uploads the recording to Google Drive, and creates a page in Meeting Notes > Meeting Agenda with the audio link and the notes. Run only when the user types /meeting-to-notion.
+  Turns meeting recordings from "Documents/Two Screen Record" into a Notion checklist page: runs the audio through Google AI Studio in Chrome, uploads the recording to Google Drive, and creates a page in Meeting Notes > Meeting Log with the audio link and the notes. Run only when the user types /meeting-to-notion.
 ---
 
 # Meeting to Notion
@@ -12,16 +12,16 @@ description: >-
 
 **কখন চালাবে:** শুধু ইউজার `/meeting-to-notion` দিলে। মিটিং নোট বা অডিও নিয়ে সাধারণ কথায় নিজে থেকে এই Skill ধরবে না।
 
-**কমান্ডের সাথে যা দেওয়া যায়:** কিছু না দিলে লাস্ট একটা অডিও। "last 2" বা "লাস্ট দুইটা" দিলে লাস্ট দুইটা। ফাইলের নাম বা সময় (যেমন `2026-12-24_08-56`) দিলে ওই অডিওটা।
+**কমান্ডের সাথে যা দেওয়া যায়:** কিছু না দিলে বা শুধু "last" দিলে লাস্ট একটা রেকর্ডিং। "last 2" বা "লাস্ট দুইটা" দিলে লাস্ট দুইটা, "last 3" দিলে লাস্ট তিনটা। রেকর্ডিং মানে অডিও বা ভিডিও, যেটাই হোক। সময় অনুযায়ী সবচেয়ে নতুনগুলো নেবে, শুধু অডিও ধরবে না। ফাইলের নাম বা সময় (যেমন `2026-12-24_08-56`) দিলে ওই রেকর্ডিংটা।
 
-এই Skill চালানো মানে ইউজার বাছা অডিওগুলোর জন্য AI Studio-তে আপলোড আর Run, Drive-এ আপলোড, আর Notion-এ একটা নতুন পেজ বানানোর অনুমতি দিয়েছেন। এর বাইরে কিছু (শেয়ার পারমিশন বদলানো, কিছু ডিলিট করা, পুরনো পেজ এডিট) করার আগে জিজ্ঞেস করো।
+এই Skill চালানো মানে ইউজার বাছা রেকর্ডিংগুলোর জন্য AI Studio-তে আপলোড আর Run, Drive-এ আপলোড, আর Notion-এ একটা নতুন পেজ বানানোর অনুমতি দিয়েছেন। এর বাইরে কিছু (শেয়ার পারমিশন বদলানো, কিছু ডিলিট করা, পুরনো পেজ এডিট) করার আগে জিজ্ঞেস করো।
 
 ## ঠিক করা জায়গা
 
 - **রেকর্ডিং:** `~/Documents/Two Screen Record`। আসল ফাইল কখনো বদলাবে না, সরাবে না।
 - **AI Studio:** `https://aistudio.google.com/prompts/new_chat`। যে অ্যাকাউন্টে খোলে সেটাতেই চলবে।
 - **Drive:** FLUTTER > Meeting Recording, folder ID `1vbe_8ra8KIDJ1U4UKB7qEqLA40lUaKw9`, মালিক Developer MaxCode (`devs.maxcode@gmail.com`)।
-- **Notion:** `https://app.notion.com/p/43f4e2b1882680179d25cb8324d3239d` (IRD DEV DOCS > COMMON > Meeting Notes), ভেতরের Meeting Agenda টেবিল।
+- **Notion:** `https://app.notion.com/p/43f4e2b1882680179d25cb8324d3239d` (IRD DEV DOCS > COMMON > Meeting Notes), ভেতরের Meeting Log টেবিল।
 
 ## কোন টুল কোথায়
 
@@ -43,7 +43,7 @@ python3 "${CLAUDE_SKILL_DIR:-$HOME/.claude/skills/meeting-to-notion}/scripts/mee
 ```
 
 - "লাস্ট দুইটা" হলে `--last 2`। নাম বা সময় বললে `--names "2026-12-24_08-56"` (একাধিকও দেওয়া যায়)।
-- কোন অডিও সেটা ইউজার না বললে লাস্ট একটা ধরো। `--last` শুধু অডিও দেখে, ভিডিও চাইলে নাম দিয়ে নাও।
+- কোন রেকর্ডিং সেটা ইউজার না বললে লাস্ট একটা ধরো। `--last` অডিও আর ভিডিও দুটোই দেখে, যেটা নতুন সেটাই নেয়। ইউজার আলাদা করে "লাস্ট অডিও" বা "লাস্ট ভিডিও" বললে ফোল্ডার দেখে ওই ধরনের ফাইলের নাম `--names` দিয়ে দাও।
 - ফাইল এখনো রেকর্ড হচ্ছে বা নাম একাধিক ফাইলে মিললে স্ক্রিপ্ট থেমে যাবে। তখন ইউজারকে জানাও।
 
 আউটপুটের `ai_studio_files` যাবে AI Studio-তে, `original` যাবে Drive-এ। Chrome-এর আপলোড টুল একবারে ১০ MB-র কম নেয়, তাই বড় ফাইলের ছোট কপি (দরকার হলে ভাগ করা) বানানো হয়।
@@ -94,7 +94,7 @@ python3 "${CLAUDE_SKILL_DIR:-$HOME/.claude/skills/meeting-to-notion}/scripts/mee
 
 ### ৫. Notion পেজ
 
-1. নতুন ট্যাবে Meeting Notes খুলে Meeting Agenda টেবিলে **New** চাপো।
+1. নতুন ট্যাবে Meeting Notes খুলে Meeting Log টেবিলে **New** চাপো।
 2. নাম: `<মিটিংয়ের বিষয়> — <title_date>`, যেমন `App Development Meeting — 23 Dec 2026`। বিষয়টা নোটের হেডিং থেকে নাও। **Date and time** কলামে হাত দেবে না, ওটা Notion নিজে বসায়।
 3. **Discussion Topics** কলামে সংক্ষেপে শুধু টপিকগুলোর নাম লেখো, কমা দিয়ে আলাদা করে এক লাইনে। নোটের প্রতিটা H2 হেডিং থেকে একটা টপিক নাও, নম্বর বাদ দিয়ে ২-৫ শব্দে ছোট করো। কোনো ডিটেইলস, কাজের লিস্ট বা নোটে নেই এমন টপিক লিখবে না। যেমন: `আল-হাদিস রিলিজ, সাদাকা পেজের লিংক, অটোমেটেড টেস্ট, ট্যাব ভার্সন`।
 4. পেজের বডিতে ক্লিক করে `cmd+v` দাও। একাধিক অডিও একসাথে দিলেও পেজ একটাই।

@@ -40,9 +40,9 @@ def recordings(extensions):
 
 def pick(args):
     if args.last:
-        files = recordings(AUDIO)[-args.last:]
+        files = recordings(AUDIO | VIDEO)[-args.last:]
         if len(files) < args.last:
-            fail(f"only {len(files)} audio files in {SOURCE}")
+            fail(f"only {len(files)} recordings in {SOURCE}")
         return files
     chosen = []
     for name in args.names:
