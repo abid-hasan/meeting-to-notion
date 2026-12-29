@@ -1,0 +1,6 @@
+# Codex: skill নিজে থেকে চালু হবে না; শুধু `$meeting-to-notion` লিখলে চলবে।
+interface:
+  display_name: "Meeting to Notion"
+  short_description: "Turn meeting recordings into Notion notes"
+policy:
+  allow_implicit_invocation: false

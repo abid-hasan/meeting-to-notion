@@ -3,18 +3,20 @@ name: meeting-to-notion
 disable-model-invocation: true
 argument-hint: "[last N | file name or time]"
 description: >-
-  Turns meeting recordings from "Documents/Two Screen Record" into a Notion checklist page: runs the audio or video through Google AI Studio in Chrome, uploads the same split files to Google Drive, and creates a page in Meeting Notes > Meeting Log with the recording links and the notes. Run only when the user types /meeting-to-notion.
+  Turns meeting recordings from "Documents/Two Screen Record" into a Notion checklist page: runs the audio or video through Google AI Studio in Chrome, uploads the same split files to Google Drive, and creates a page in Meeting Notes > Meeting Log with the recording links and the notes. Run only when the user types /meeting-to-notion (Claude Code) or $meeting-to-notion (Codex).
 ---
 
 # Meeting to Notion
 
 রেকর্ডিং থেকে Notion-এ মিটিং নোট বানানোর পুরো কাজ। ইউজারকে উত্তর দাও সহজ বাংলায়।
 
-**কখন চালাবে:** শুধু ইউজার `/meeting-to-notion` দিলে। মিটিং নোট বা অডিও নিয়ে সাধারণ কথায় নিজে থেকে এই Skill ধরবে না।
+**কখন চালাবে:** শুধু ইউজার `/meeting-to-notion` দিলে (Codex-এ `$meeting-to-notion`)। মিটিং নোট বা অডিও নিয়ে সাধারণ কথায় নিজে থেকে এই Skill ধরবে না।
 
 **কমান্ডের সাথে যা দেওয়া যায়:** কিছু না দিলে বা শুধু "last" দিলে লাস্ট একটা রেকর্ডিং। "last 2" বা "লাস্ট দুইটা" দিলে লাস্ট দুইটা, "last 3" দিলে লাস্ট তিনটা। রেকর্ডিং মানে অডিও বা ভিডিও, যেটাই হোক। সময় অনুযায়ী সবচেয়ে নতুনগুলো নেবে, শুধু অডিও ধরবে না। ফাইলের নাম বা সময় (যেমন `2026-12-24_08-56`) দিলে ওই রেকর্ডিংটা।
 
 এই Skill চালানো মানে ইউজার বাছা রেকর্ডিংগুলোর জন্য AI Studio-তে আপলোড আর Run, Drive-এ আপলোড, আর Notion-এ একটা নতুন পেজ বানানোর অনুমতি দিয়েছেন। এর বাইরে কিছু (শেয়ার পারমিশন বদলানো, কিছু ডিলিট করা, পুরনো পেজ এডিট) করার আগে জিজ্ঞেস করো।
+
+**Codex-এ চললে:** কিছু করার আগে `references/codex.md` পড়ো। নিচের টুলের নামগুলো Claude Code-এর, Codex-এ কোনটার বদলে কী হবে সেটা ওখানে আছে।
 
 ## ঠিক করা জায়গা
 
